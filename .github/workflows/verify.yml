@@ -1,0 +1,22 @@
+name: verify
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install pytest
+        run: pip install pytest
+      - name: Run tests
+        run: python -m pytest -q
+      - name: Entry writes within the 800-character gate
+        run: |
+          python3 main.py
+          python3 -c "t=open('/output/entry.txt',encoding='utf-8').read(); assert 1 <= len(t) <= 800 and t.strip(); print(len(t), 'characters')"
